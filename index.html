@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#103b2d">
+  <meta name="description" content="Explore plots, cottages, and resort opportunities in Uttarakhand with UK Hills. Development, sales, and property consultancy in Lansdowne, Charekh, and Lamgara.">
+  <title>UK Hills | Uttarakhand Property</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 950: "#071b14", 900: "#103b2d", 800: "#1d5240" },
+            gold: { 500: "#a77a31", 400: "#d5b66b", 100: "#f5f0df" }
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"],
+            display: ["Playfair Display", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { font-family: "Plus Jakarta Sans", sans-serif; }
+    .serif { font-family: "Playfair Display", serif; }
+    .hero-slide { opacity: 0; transition: opacity 1s ease-in-out; }
+    .hero-slide.is-active { opacity: 1; }
+    .hero-slide img { transform: scale(1.02); }
+    .hero-slide.is-active img { animation: heroKenBurns 8s ease-out both; }
+    @keyframes heroKenBurns { from { transform: scale(1.02); } to { transform: scale(1.13); } }
+    .hero-dot[aria-current="true"] { width: 1.5rem; background: #d5b66b; }
+    .glass { background: rgba(15, 23, 42, .62); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .gold-glow { box-shadow: 0 0 26px rgba(167,122,49,.28); }
+    .property-image { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+    .property-card:hover .property-image { transform: scale(1.055); }
+    .property-card { transition: transform .3s ease, box-shadow .3s ease; }
+    .property-card:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(15,23,42,.12); }
+    .filter-btn.active { color: #103b2d; background: #d5b66b; border-color: #d5b66b; }
+    .modal-open { overflow: hidden; }
+    .fade-in { animation: fadeIn .22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+  <header class="fixed inset-x-0 top-0 z-40">
+    <nav class="glass mx-auto mt-3 flex max-w-[1440px] items-center justify-between rounded-2xl px-5 py-3 text-white shadow-lg shadow-black/10 sm:mx-5 sm:px-7 lg:mx-auto lg:mt-4 lg:px-9" aria-label="Main navigation">
+      <a href="#home" class="flex items-center gap-3" aria-label="UK Hills home">
+        <img src="assets/ukhills-logo.png" alt="UK Hills Uttarakhand Property logo" class="h-14 w-14 shrink-0 object-contain">
+        <span><span class="block text-[15px] font-bold tracking-[.16em]">UK HILLS</span><span class="-mt-0.5 block text-[9px] tracking-[.18em] text-white/65">UTTARAKHAND PROPERTY</span></span>
+      </a>
+      <div class="hidden items-center gap-8 text-[13px] font-medium text-white/80 lg:flex">
+        <a class="transition hover:text-gold-400" href="#home">Home</a>
+        <a class="transition hover:text-gold-400" href="#properties">Plots & Land</a>
+        <a class="transition hover:text-gold-400" href="#properties">Cottages & Resorts</a>
+        <a class="transition hover:text-gold-400" href="#places">Temples & views</a>
+        <a class="transition hover:text-gold-400" href="#about">Our Services</a>
+        <a class="transition hover:text-gold-400" href="#contact">Contact</a>
+      </div>
+      <button class="hidden rounded-full bg-gold-500 px-5 py-3 text-xs font-bold tracking-wide text-white transition hover:bg-gold-400 gold-glow lg:inline-flex" data-open-enquiry>Plan a Site Visit <span class="ml-2">↗</span></button>
+      <button id="menu-toggle" class="grid h-10 w-10 place-items-center rounded-lg border border-white/20 text-white lg:hidden" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+    <div id="mobile-menu" class="glass mx-5 mt-2 hidden rounded-2xl p-4 text-white lg:hidden">
+      <a class="mobile-link block rounded-lg px-3 py-3 text-sm hover:bg-white/10" href="#home">Home</a>
+      <a class="mobile-link block rounded-lg px-3 py-3 text-sm hover:bg-white/10" href="#properties">Plots, Cottages & Resorts</a>
+      <a class="mobile-link block rounded-lg px-3 py-3 text-sm hover:bg-white/10" href="#places">Temples, views & access</a>
+      <a class="mobile-link block rounded-lg px-3 py-3 text-sm hover:bg-white/10" href="#about">Development & Consultancy</a>
+      <a class="mobile-link block rounded-lg px-3 py-3 text-sm hover:bg-white/10" href="#contact">Contact</a>
+      <button class="mt-2 w-full rounded-xl bg-gold-500 px-4 py-3 text-sm font-bold" data-open-enquiry>Plan a Site Visit ↗</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="relative flex min-h-[760px] items-center overflow-hidden bg-navy-950 pt-24 text-white md:min-h-[850px]">
+      <div id="hero-slideshow" class="absolute inset-0 overflow-hidden" role="region" aria-label="Featured Uttarakhand property concepts" aria-roledescription="carousel">
+        <!-- REPLACE WITH REAL SITE PHOTO URL -->
+        <div class="hero-slide is-active absolute inset-0" data-hero-slide data-title="Dehradun–Mussoorie Roadside Plot" data-location="Dehradun–Mussoorie Road, Uttarakhand" data-price="On request" aria-hidden="true">
+          <img class="h-full w-full object-cover object-center" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Mussoorie_Road.jpg/1920px-Mussoorie_Road.jpg" alt="" fetchpriority="high">
+        </div>
+        <!-- REPLACE WITH REAL SITE PHOTO URL -->
+        <div class="hero-slide absolute inset-0" data-hero-slide data-title="Mukteshwar Himalayan-View Cottage" data-location="Mukteshwar, Kumaon, Uttarakhand" data-price="On request" aria-hidden="true">
+          <img class="h-full w-full object-cover object-center" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/A_view_of_a_village_near_Almora_district_of_Uttarakhand%2C_north_India.jpg/1920px-A_view_of_a_village_near_Almora_district_of_Uttarakhand%2C_north_India.jpg" alt="">
+        </div>
+        <!-- REPLACE WITH REAL SITE PHOTO URL -->
+        <div class="hero-slide absolute inset-0" data-hero-slide data-title="Rishikesh–Tehri Highway Land" data-location="Tehri Garhwal, Uttarakhand" data-price="On request" aria-hidden="true">
+          <img class="h-full w-full object-cover object-center" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Heritage_of_uttrakhand.jpg/1920px-Heritage_of_uttrakhand.jpg" alt="">
+        </div>
+        <!-- REPLACE WITH REAL SITE PHOTO URL -->
+        <div class="hero-slide absolute inset-0" data-hero-slide data-title="Jim Corbett Forest-Edge Estate" data-location="Jim Corbett region, Uttarakhand" data-price="On request" aria-hidden="true">
+          <img class="h-full w-full object-cover object-center" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Morning_Mist_Dhikala_Corbett_Reserve_Dec2019_R16_02285.jpg/1920px-Morning_Mist_Dhikala_Corbett_Reserve_Dec2019_R16_02285.jpg" alt="">
+        </div>
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/65 to-navy-950/20"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-navy-950/65 via-transparent to-navy-950/20"></div>
+      <div class="relative mx-auto w-full max-w-[1280px] px-5 pb-6 pt-6 sm:px-8 md:pb-32 md:pt-24 lg:px-12">
+        <div class="max-w-3xl">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.2em] text-white/90 backdrop-blur-md md:mb-6">
+            <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span> Uttarakhand hill properties
+          </div>
+          <h1 class="serif max-w-3xl text-5xl leading-[1.08] tracking-[-.035em] sm:text-6xl md:text-7xl lg:text-[82px]">Find your place<br><span class="text-gold-400">in the hills.</span></h1>
+          <p class="mt-4 max-w-xl text-base leading-7 text-white/75 sm:text-lg md:mt-6">Explore hill plots, cottages & resorts. Ask about options or plan a site visit.</p>
+        </div>
+
+        <aside class="glass relative z-20 mx-auto mt-4 w-full max-w-[360px] rounded-2xl p-4 text-white shadow-2xl shadow-black/25 sm:p-5 lg:absolute lg:right-0 lg:top-[15%] lg:mx-0 lg:mt-0" aria-label="Featured site details">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p id="hero-feature-count" class="text-[9px] font-bold uppercase tracking-[.2em] text-gold-400">Featured site 01 / 04</p>
+              <h2 id="hero-feature-title" class="serif mt-2 text-lg leading-snug sm:text-xl">Dehradun–Mussoorie Roadside Plot</h2>
+              <p id="hero-feature-location" class="mt-1 text-[10px] text-white/65">Dehradun–Mussoorie Road, Uttarakhand</p>
+            </div>
+            <p class="shrink-0 text-right"><span class="block text-[8px] uppercase tracking-[.12em] text-white/50">Starting price</span><span id="hero-feature-price" class="mt-1 block text-xs font-bold text-gold-400">On request</span></p>
+          </div>
+          <div class="mt-4 flex items-center justify-between border-t border-white/15 pt-3">
+            <button id="hero-prev" class="grid h-8 w-8 place-items-center rounded-full border border-white/20 text-sm transition hover:bg-white/10" type="button" aria-label="Previous featured site">←</button>
+            <div class="flex items-center gap-2" role="group" aria-label="Choose a featured site">
+              <button class="hero-dot h-2 w-2 rounded-full bg-white/40 transition-all" type="button" data-hero-dot aria-label="Show featured site 1" aria-current="true"></button>
+              <button class="hero-dot h-2 w-2 rounded-full bg-white/40 transition-all" type="button" data-hero-dot aria-label="Show featured site 2" aria-current="false"></button>
+              <button class="hero-dot h-2 w-2 rounded-full bg-white/40 transition-all" type="button" data-hero-dot aria-label="Show featured site 3" aria-current="false"></button>
+              <button class="hero-dot h-2 w-2 rounded-full bg-white/40 transition-all" type="button" data-hero-dot aria-label="Show featured site 4" aria-current="false"></button>
+            </div>
+            <button id="hero-next" class="grid h-8 w-8 place-items-center rounded-full border border-white/20 text-sm transition hover:bg-white/10" type="button" aria-label="Next featured site">→</button>
+          </div>
+          <p class="mt-3 text-[9px] leading-4 text-white/50">Illustrative only · Confirm exact site, availability & price.</p>
+        </aside>
+
+        <form id="search-form" class="glass mt-3 grid max-w-4xl grid-cols-2 gap-2 rounded-2xl p-3 shadow-2xl shadow-black/20 md:mt-12 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2">
+          <label class="col-span-2 flex items-center gap-3 rounded-xl px-3 py-2 md:col-span-1 md:border-r md:border-white/15 md:rounded-none md:px-4 md:py-3">
+            <svg class="h-5 w-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span class="min-w-0 flex-1"><span class="block text-[10px] uppercase tracking-[.16em] text-white/55">Location</span><input id="search-location" class="mt-1 w-full bg-transparent text-sm text-white outline-none placeholder:text-white/80" placeholder="Town or region" autocomplete="off"></span>
+          </label>
+          <label class="flex min-w-0 items-center gap-2 rounded-xl px-2 py-2 md:gap-3 md:border-r md:border-white/15 md:rounded-none md:px-4 md:py-3">
+            <svg class="h-5 w-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 20V9l9-6 9 6v11M7 20v-7h10v7M3 20h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="min-w-0 flex-1"><span class="block text-[9px] uppercase tracking-[.12em] text-white/55 md:text-[10px] md:tracking-[.16em]">Type</span><select id="search-type" class="mt-1 w-full appearance-none bg-transparent text-xs text-white outline-none [&>option]:text-slate-900 md:text-sm"><option value="">All types</option><option>Plot</option><option>Cottage</option><option>Resort</option></select></span>
+          </label>
+          <label class="flex min-w-0 items-center gap-2 rounded-xl px-2 py-2 md:gap-3 md:rounded-none md:px-4 md:py-3">
+            <svg class="h-5 w-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span class="min-w-0 flex-1"><span class="block text-[9px] uppercase tracking-[.12em] text-white/55 md:text-[10px] md:tracking-[.16em]">Interest</span><select id="search-interest" class="mt-1 w-full appearance-none bg-transparent text-xs text-white outline-none [&>option]:text-slate-900 md:text-sm"><option value="">Explore</option><option value="site-visit">Site visit</option><option value="development">Development</option><option value="consultancy">Consultancy</option></select></span>
+          </label>
+          <button type="submit" class="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 py-3 text-sm font-bold text-white transition hover:bg-gold-400 md:col-span-1 md:rounded-full md:py-4">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Explore Uttarakhand
+          </button>
+        </form>
+        <div class="mt-4 hidden flex-wrap items-center gap-3 text-xs text-white/65 md:mt-5 md:flex"><span>Explore:</span><button class="search-chip hover:text-gold-400" data-location="Lansdowne">Lansdowne</button><span class="text-white/30">·</span><button class="search-chip hover:text-gold-400" data-location="Charekh">Charekh</button><span class="text-white/30">·</span><button class="search-chip hover:text-gold-400" data-location="Lamgara">Lamgara</button></div>
+      </div>
+    </section>
+
+    <section aria-label="UK Hills property services and locations" class="relative z-10 mx-auto -mt-2 max-w-[1200px] px-5 sm:px-8">
+      <div class="grid grid-cols-2 gap-y-7 rounded-2xl border border-slate-100 bg-white px-5 py-8 shadow-[0_16px_50px_rgba(15,23,42,.08)] md:grid-cols-4 md:px-10 md:py-9">
+        <div class="text-center md:border-r md:border-slate-100"><p class="serif text-2xl text-navy-900">Plots</p><p class="mt-1 text-[10px] uppercase tracking-[.14em] text-slate-500">Land opportunities</p></div>
+        <div class="text-center md:border-r md:border-slate-100"><p class="serif text-2xl text-navy-900">Cottages</p><p class="mt-1 text-[10px] uppercase tracking-[.14em] text-slate-500">Hill homes</p></div>
+        <div class="text-center md:border-r md:border-slate-100"><p class="serif text-2xl text-navy-900">Resorts</p><p class="mt-1 text-[10px] uppercase tracking-[.14em] text-slate-500">Development & sales</p></div>
+        <div class="text-center"><p class="serif text-xl text-navy-900">Lansdowne · Charekh · Lamgara</p><p class="mt-1 text-[10px] uppercase tracking-[.14em] text-slate-500">Uttarakhand locations</p></div>
+      </div>
+    </section>
+
+    <section id="properties" class="mx-auto max-w-[1280px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+      <div class="flex flex-col justify-between gap-7 md:flex-row md:items-end">
+        <div><p class="text-[11px] font-bold uppercase tracking-[.22em] text-gold-500">Explore Uttarakhand</p><h2 class="serif mt-4 text-4xl leading-tight tracking-[-.02em] text-navy-900 sm:text-5xl">A place to put<br class="sm:hidden"> down roots.</h2><p class="mt-4 max-w-lg text-sm leading-6 text-slate-500">Discover the kinds of property UK Hills works with across Lansdowne, Charekh, and Lamgara. Ask the team for current opportunities and details.</p></div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter properties">
+          <button class="filter-btn active rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold transition" data-filter="all">All</button>
+          <button class="filter-btn rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold transition hover:border-gold-400" data-filter="plots">Plots</button>
+          <button class="filter-btn rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold transition hover:border-gold-400" data-filter="cottages">Cottages</button>
+          <button class="filter-btn rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold transition hover:border-gold-400" data-filter="resorts">Resorts</button>
+        </div>
+      </div>
+
+      <div id="property-grid" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Explore plots and land" data-category="plots" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="Plot" data-interest="site-visit consultancy" data-name="Plots and land in Uttarakhand">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Mussoorie_Road.jpg/1920px-Mussoorie_Road.jpg" alt="Mountain road in Uttarakhand near Mussoorie" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Land enquiries</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Plots & land</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Lansdowne · Charekh · Lamgara</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Details on request</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Ask for a plot map or top view, road-frontage details, exact pin, and documentation.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Enquire about plots <span>↗</span></button></div>
+        </article>
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Explore cottages" data-category="cottages" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="Cottage" data-interest="site-visit consultancy" data-name="Cottages in Uttarakhand">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Beautiful_Room_of_The_Calm_Cottages_Nathukhan_-_panoramio.jpg/1920px-Beautiful_Room_of_The_Calm_Cottages_Nathukhan_-_panoramio.jpg" alt="Interior at Calm Cottages in Nathuwakhan, Uttarakhand" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Cottage enquiries</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Cottages</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Lansdowne · Charekh · Lamgara</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Details on request</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Request current photos, the hill-view from the site, and details of the approach road.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Enquire about cottages <span>↗</span></button></div>
+        </article>
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Explore resorts" data-category="resorts" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="Resort" data-interest="development consultancy" data-name="Resort enquiries in Uttarakhand">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Morning_Mist_Dhikala_Corbett_Reserve_Dec2019_R16_02285.jpg/1920px-Morning_Mist_Dhikala_Corbett_Reserve_Dec2019_R16_02285.jpg" alt="Morning mist over grasslands and sal forest in Corbett Tiger Reserve" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Resort enquiries</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Resorts</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Lansdowne · Charekh · Lamgara</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Discuss with us</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Ask for a valley-view preview, road route, and verified distance to local landmarks.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Discuss resort options <span>↗</span></button></div>
+        </article>
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Ask about development consultancy" data-category="services" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="" data-interest="development" data-name="Development consultancy">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Heritage_of_uttrakhand.jpg/1920px-Heritage_of_uttrakhand.jpg" alt="Mountain valley and road in Tehri Garhwal, Uttarakhand" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Development</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Development consultancy</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Uttarakhand</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Talk to us</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Discuss your hill property development plans with UK Hills.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Discuss development <span>↗</span></button></div>
+        </article>
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Ask about property sales" data-category="services" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="" data-interest="consultancy" data-name="Property sales enquiry">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Mussoorie_Road.jpg/1920px-Mussoorie_Road.jpg" alt="Natural landscape along the Mussoorie road in Uttarakhand" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Sales enquiry</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Property sales</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Uttarakhand</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Talk to us</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Contact the team about property sales enquiries and the options currently available.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Ask about sales <span>↗</span></button></div>
+        </article>
+        <article class="property-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white" tabindex="0" role="group" aria-label="Arrange a site visit" data-category="services" data-location="Uttarakhand Lansdowne Charekh Lamgara" data-type="" data-interest="site-visit" data-name="Uttarakhand site visit">
+          <div class="relative h-64 overflow-hidden"><!-- REPLACE WITH REAL SITE PHOTO URL --><img class="property-image h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Heritage_of_uttrakhand.jpg/1920px-Heritage_of_uttrakhand.jpg" alt="Uttarakhand mountain valley landscape" loading="lazy"><span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.15em] text-navy-900">Site visit</span></div>
+          <div class="p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="serif text-xl text-navy-900">Plan a site visit</h3><p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500"><svg class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>Lansdowne · Charekh · Lamgara</p></div><p class="whitespace-nowrap text-xs font-semibold text-gold-500">Contact the team</p></div><div class="my-4 h-px bg-slate-100"></div><p class="min-h-10 text-xs leading-5 text-slate-500">Talk to UK Hills to discuss timing and arrangements for visiting the area.</p><button class="enquire-property mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">Arrange a visit <span>↗</span></button></div>
+        </article>
+      </div>
+      <p id="no-results" class="hidden py-14 text-center text-sm text-slate-500">No categories match those filters. Try another location or type.</p>
+      <p class="mt-8 rounded-xl bg-[#f7f7f5] px-5 py-4 text-xs leading-5 text-slate-500">These are enquiry categories, not confirmed live listings. Availability, prices, plot areas, title, access, and approvals must be confirmed with UK Hills before making a decision.</p>
+      <div class="mt-8 text-center"><a href="#contact" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-6 py-3 text-xs font-bold text-navy-900 transition hover:border-navy-900">Ask about current options <span>↗</span></a></div>
+    </section>
+
+    <section id="places" class="bg-[#f7f7f5] py-20 lg:py-24">
+      <div class="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+          <div><p class="text-[11px] font-bold uppercase tracking-[.22em] text-gold-500">Plan the visit</p><h2 class="serif mt-4 text-4xl leading-tight tracking-[-.02em] text-navy-900 sm:text-5xl">Temples, views<br>& the road there.</h2></div>
+          <p class="max-w-xl text-sm leading-7 text-slate-500 lg:justify-self-end">Explore well-known Uttarakhand temple destinations while comparing locations. These are regional points of interest—not verified distances from any sample property.</p>
+        </div>
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+          <article class="rounded-2xl border border-slate-200 bg-white p-6">
+            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-gold-500">Pauri Garhwal</p>
+            <h3 class="serif mt-3 text-2xl text-navy-900">Tarkeshwar Mahadev</h3>
+            <p class="mt-3 text-xs leading-6 text-slate-500">A well-known temple destination in the Garhwal hills. Ask for the actual driving route from a property's map pin.</p>
+            <a class="mt-5 inline-flex text-xs font-bold text-navy-900 underline decoration-gold-400 underline-offset-4" href="https://www.google.com/maps/search/?api=1&query=Tarkeshwar+Mahadev+Temple+Uttarakhand" target="_blank" rel="noopener noreferrer">Open map ↗</a>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-6">
+            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-gold-500">Almora district</p>
+            <h3 class="serif mt-3 text-2xl text-navy-900">Jageshwar Dham</h3>
+            <p class="mt-3 text-xs leading-6 text-slate-500">A historic temple complex in Kumaon. Confirm travel time and access with the exact property location.</p>
+            <a class="mt-5 inline-flex text-xs font-bold text-navy-900 underline decoration-gold-400 underline-offset-4" href="https://www.google.com/maps/search/?api=1&query=Jageshwar+Dham+Almora+Uttarakhand" target="_blank" rel="noopener noreferrer">Open map ↗</a>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-6">
+            <p class="text-[10px] font-bold uppercase tracking-[.18em] text-gold-500">Pauri</p>
+            <h3 class="serif mt-3 text-2xl text-navy-900">Kandoliya Temple</h3>
+            <p class="mt-3 text-xs leading-6 text-slate-500">A local temple and viewpoint stop to consider when exploring Pauri Garhwal. Check current road conditions before travel.</p>
+            <a class="mt-5 inline-flex text-xs font-bold text-navy-900 underline decoration-gold-400 underline-offset-4" href="https://www.google.com/maps/search/?api=1&query=Kandoliya+Temple+Pauri+Uttarakhand" target="_blank" rel="noopener noreferrer">Open map ↗</a>
+          </article>
+        </div>
+        <div class="mt-5 flex flex-col gap-4 rounded-2xl bg-navy-900 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div><h3 class="serif text-xl">Want the real view and road route?</h3><p class="mt-2 max-w-2xl text-xs leading-6 text-white/65">Request the property's exact location pin, top-view plot map, road frontage, current approach route, and verified distance to temples or viewpoints.</p></div>
+          <a class="inline-flex shrink-0 items-center justify-center rounded-full bg-gold-500 px-5 py-3 text-xs font-bold text-white transition hover:bg-gold-400" href="https://wa.me/919990825068?text=Hello%20UK%20Hills%2C%20please%20share%20the%20property%20location%20pin%2C%20top-view%20map%2C%20road%20access%2C%20and%20nearest%20temple%20route." target="_blank" rel="noopener noreferrer">Ask UK Hills on WhatsApp ↗</a>
+        </div>
+        <p class="mt-4 text-[10px] leading-5 text-slate-500">Temple names are regional travel references. Exact nearest attractions, distance, road condition, frontage, and views depend on the specific property and should be confirmed before a visit or purchase.</p>
+      </div>
+    </section>
+
+    <section id="about" class="bg-[#f7f7f5] py-24 lg:py-28">
+      <div class="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div class="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+          <div><p class="text-[11px] font-bold uppercase tracking-[.22em] text-gold-500">UK Hills services</p><h2 class="serif mt-4 text-4xl leading-tight tracking-[-.02em] text-navy-900 sm:text-5xl">Invest in nature.<br>Plan for tomorrow.</h2></div>
+          <p class="max-w-xl text-sm leading-7 text-slate-500 lg:justify-self-end">UK Hills describes its work as development, sales, and consultancy for hill properties in Uttarakhand. Speak with the team about your plans and the locations they serve.</p>
+        </div>
+        <div class="mt-12 grid gap-4 md:grid-cols-3">
+          <article class="rounded-2xl bg-navy-900 p-7 text-white md:col-span-2 md:flex md:items-end md:justify-between md:p-9">
+            <div class="max-w-md"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-gold-400"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5M5 10v10h14V10M9 20v-6h6v6M3 20h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="serif mt-7 text-2xl">Plots & land</h3><p class="mt-3 text-sm leading-6 text-white/60">Explore land enquiries in Uttarakhand. Ask the team about availability, plot details, access, and the documents to review.</p></div>
+            <p class="mt-7 text-[10px] uppercase tracking-[.18em] text-gold-400 md:mb-1 md:ml-8 md:whitespace-nowrap">Lansdowne · Charekh · Lamgara</p>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-7 md:p-8">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-100 text-gold-500"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 11.5 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="serif mt-7 text-2xl text-navy-900">Sales & guidance</h3><p class="mt-3 text-sm leading-6 text-slate-500">Get in touch with the team for property sales enquiries and guidance on your next steps.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-7 md:p-8">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-100 text-gold-500"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 17V9l6-5 6 5v8M9 17v-4h6v4M3 9l9-7 9 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="serif mt-7 text-2xl text-navy-900">Development & consultancy</h3><p class="mt-3 text-sm leading-6 text-slate-500">Discuss development and property consultancy for hill projects with UK Hills.</p>
+          </article>
+          <article class="relative overflow-hidden rounded-2xl bg-[#e8e4dc] md:col-span-2">
+            <!-- REPLACE WITH REAL SITE PHOTO URL -->
+            <img class="absolute inset-0 h-full w-full object-cover" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Lansdowne_20140801_115024_%2820098515751%29.jpg/1920px-Lansdowne_20140801_115024_%2820098515751%29.jpg" alt="Forested mountains near Lansdowne, Uttarakhand" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-r from-navy-950/80 via-navy-950/40 to-transparent"></div>
+            <div class="relative flex min-h-[250px] max-w-lg flex-col justify-end p-7 text-white md:min-h-[280px] md:p-9"><p class="text-[10px] uppercase tracking-[.2em] text-gold-400">Your Uttarakhand connection</p><h3 class="serif mt-3 text-3xl">Find your place<br>in the hills.</h3><a href="#contact" class="mt-5 text-xs font-bold text-white underline decoration-gold-400 underline-offset-4">Talk to UK Hills ↗</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="relative overflow-hidden bg-navy-900 text-white">
+      <div class="absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full border border-white/[.06]"></div><div class="absolute -right-20 -top-20 h-[320px] w-[320px] rounded-full border border-white/[.06]"></div>
+      <div class="relative mx-auto grid max-w-[1280px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_.85fr] lg:items-center lg:gap-20 lg:px-12 lg:py-28">
+        <div><p class="text-[11px] font-bold uppercase tracking-[.22em] text-gold-400">Your Uttarakhand property enquiry</p><h2 class="serif mt-5 max-w-lg text-4xl leading-tight tracking-[-.02em] sm:text-5xl">Let’s find your<br><span class="text-gold-400">place in the hills.</span></h2><p class="mt-5 max-w-md text-sm leading-7 text-white/65">Call or message UK Hills directly to ask about plots, cottages, resorts, development, or a site visit.</p>
+          <div class="mt-8 flex flex-wrap gap-3"><a href="https://wa.me/919990825068?text=Hello%20UK%20Hills%2C%20I%27d%20like%20to%20enquire%20about%20Uttarakhand%20property." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs font-semibold transition hover:border-green-400/70 hover:bg-white/5"><span class="grid h-8 w-8 place-items-center rounded-full bg-green-500 text-white"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.5 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.3-6.1-3.5-8.3ZM12.1 21.6c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.9 1 1-3.8-.2-.3a9.7 9.7 0 0 1-1.5-5.2c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8Zm5.4-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2c-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.2-.4-2.3-1.4-.8-.7-1.4-1.6-1.6-1.9-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.1-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.7 1.1 2.9c.2.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3s-.2-.2-.5-.4Z"/></svg></span> Message on WhatsApp <span class="text-gold-400">↗</span></a><a href="tel:+919990825068" class="inline-flex items-center rounded-full border border-white/20 px-5 py-3 text-xs font-semibold text-white transition hover:border-gold-400/70 hover:bg-white/5">Call +91 99908 25068</a></div>
+        </div>
+        <form id="lead-form" class="rounded-2xl bg-white p-6 text-navy-900 shadow-2xl shadow-black/20 sm:p-8">
+          <h3 class="serif text-2xl">Request a callback</h3><p class="mt-2 text-xs text-slate-500">Share your interest and UK Hills can follow up with you.</p>
+          <label class="mt-6 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Your name<input required name="name" autocomplete="name" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition focus:border-gold-500" placeholder="e.g. Ananya Sharma"></label>
+          <label class="mt-4 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Phone number<input required name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="\+?[0-9][0-9\s]{7,15}" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition focus:border-gold-500" placeholder="+91 98765 43210"></label>
+          <label class="mt-4 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Property interest<select required name="interest" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal normal-case tracking-normal text-slate-600 outline-none transition focus:border-gold-500"><option value="">Choose an enquiry type</option><option>Plots & land</option><option>Cottages</option><option>Resorts</option><option>Development</option><option>Property consultancy</option><option>Site visit</option></select></label>
+          <button class="mt-6 w-full rounded-xl bg-gold-500 px-5 py-4 text-sm font-bold text-white transition hover:bg-gold-400" type="submit">Request my callback <span class="ml-2">→</span></button>
+          <p id="lead-message" class="mt-3 hidden text-center text-xs text-emerald-700" role="status"></p>
+          <p class="mt-4 text-center text-[10px] text-slate-400">This preview form does not send submissions yet. For a quick response, call or WhatsApp UK Hills.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#071b14] text-white">
+    <div class="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_.7fr_1fr] lg:px-12">
+      <div><a href="#home" class="inline-flex items-center gap-3"><img src="assets/ukhills-logo.png" alt="" class="h-14 w-14 shrink-0 object-contain"><span class="text-sm font-bold tracking-[.16em]">UK HILLS <span class="block text-[9px] font-normal tracking-[.18em] text-white/60">UTTARAKHAND PROPERTY</span></span></a><p class="mt-5 max-w-sm text-xs leading-6 text-white/60">Plots, cottages, and resorts in the hills. Development, sales, and property consultancy in Uttarakhand.</p><div class="mt-6 flex gap-3"><a href="https://www.instagram.com/ukhillss/" target="_blank" rel="noopener noreferrer" aria-label="UK Hills on Instagram" class="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-xs transition hover:border-gold-400 hover:text-gold-400"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="6.8" r="1" fill="currentColor"/></svg></a></div></div>
+      <div><h3 class="text-[10px] font-bold uppercase tracking-[.2em] text-gold-400">Explore</h3><ul class="mt-5 space-y-3 text-xs text-white/60"><li><a class="transition hover:text-white" href="#home">Home</a></li><li><a class="transition hover:text-white" href="#properties">Plots & land</a></li><li><a class="transition hover:text-white" href="#properties">Cottages & resorts</a></li><li><a class="transition hover:text-white" href="#about">Development & consultancy</a></li><li><a class="transition hover:text-white" href="#contact">Contact UK Hills</a></li></ul></div>
+      <div><h3 class="text-[10px] font-bold uppercase tracking-[.2em] text-gold-400">Contact & locations</h3><p class="mt-5 text-xs leading-6 text-white/60">Lansdowne · Charekh · Lamgara<br>Uttarakhand, India</p><a class="mt-3 inline-block text-xs text-white/80 hover:text-gold-400" href="tel:+919990825068">+91 99908 25068</a><p class="mt-6 text-[10px] leading-5 text-white/40">Images are illustrative. Property availability, price, title, land use, access, approvals, and applicable permissions must be independently verified with UK Hills and relevant authorities before any transaction.</p></div>
+    </div>
+    <p class="mx-auto max-w-[1280px] px-5 pb-6 text-[9px] leading-5 text-white/40 sm:px-8 lg:px-12">Illustrative photo credits (not verified property listings): <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:Mussoorie_Road.jpg" target="_blank" rel="noopener noreferrer">Mussoorie Road — Rajshekhar81</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>); <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:A_view_of_a_village_near_Almora_district_of_Uttarakhand,_north_India.jpg" target="_blank" rel="noopener noreferrer">Almora district village — Raja Harjai</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>); <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:Beautiful_Room_of_The_Calm_Cottages_Nathukhan_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Calm Cottages, Nathuwakhan — Vipin Vasudeva</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>); <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:Heritage_of_uttrakhand.jpg" target="_blank" rel="noopener noreferrer">Tehri Garhwal valley — Ritik Notiyal</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>); <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:Morning_Mist_Dhikala_Corbett_Reserve_Dec2019_R16_02285.jpg" target="_blank" rel="noopener noreferrer">Dhikala, Corbett — Timothy Gonsalves</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>); <a class="underline hover:text-white" href="https://commons.wikimedia.org/wiki/File:Lansdowne_20140801_115024_(20098515751).jpg" target="_blank" rel="noopener noreferrer">Lansdowne — Ashish Gupta</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>).</p>
+    <div class="border-t border-white/10"><div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-5 py-5 text-[10px] text-white/40 sm:px-8 md:flex-row md:justify-between lg:px-12"><span>© <span id="copyright-year"></span> UK Hills. All rights reserved.</span><a class="transition hover:text-white" href="https://www.instagram.com/ukhillss/" target="_blank" rel="noopener noreferrer">@ukhillss on Instagram ↗</a></div></div>
+  </footer>
+
+  <div id="enquiry-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="fade-in relative w-full max-w-md rounded-2xl bg-white p-7 text-navy-900 shadow-2xl sm:p-9">
+      <button id="close-modal" class="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200" aria-label="Close enquiry form"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <p class="text-[10px] font-bold uppercase tracking-[.2em] text-gold-500">UK Hills · Uttarakhand Property</p><h2 id="modal-title" class="serif mt-3 pr-7 text-3xl">Plan your next step.</h2><p id="modal-property" class="mt-2 text-sm text-slate-500">Share your details or contact the UK Hills team directly.</p>
+      <form id="modal-form" class="mt-6"><input required name="name" autocomplete="name" class="mb-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-gold-500" placeholder="Your name"><input required name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="\+?[0-9][0-9\s]{7,15}" class="mb-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-gold-500" placeholder="Phone number"><button class="w-full rounded-xl bg-gold-500 px-5 py-4 text-sm font-bold text-white transition hover:bg-gold-400">Request a call back <span class="ml-2">→</span></button><p id="modal-message" class="mt-3 hidden text-center text-xs text-emerald-700" role="status"></p><p class="mt-4 text-center text-[10px] text-slate-400">Preview form only. Call or WhatsApp for a direct enquiry.</p></form>
+    </div>
+  </div>
+
+  <script>
+    const heroSlideshow = document.getElementById("hero-slideshow");
+    const heroSlides = Array.from(heroSlideshow.querySelectorAll("[data-hero-slide]"));
+    const heroDots = Array.from(document.querySelectorAll("[data-hero-dot]"));
+    const heroFeatureCount = document.getElementById("hero-feature-count");
+    const heroFeatureTitle = document.getElementById("hero-feature-title");
+    const heroFeatureLocation = document.getElementById("hero-feature-location");
+    const heroFeaturePrice = document.getElementById("hero-feature-price");
+    let activeHeroSlide = 0;
+    let heroAutoplayTimer;
+
+    function showHeroSlide(index) {
+      activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+      heroSlides.forEach((slide, slideIndex) => {
+        const isActive = slideIndex === activeHeroSlide;
+        slide.classList.toggle("is-active", isActive);
+        slide.setAttribute("aria-hidden", String(!isActive));
+      });
+      heroDots.forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeHeroSlide)));
+      const currentSlide = heroSlides[activeHeroSlide];
+      heroFeatureCount.textContent = `Featured site ${String(activeHeroSlide + 1).padStart(2, "0")} / ${String(heroSlides.length).padStart(2, "0")}`;
+      heroFeatureTitle.textContent = currentSlide.dataset.title;
+      heroFeatureLocation.textContent = currentSlide.dataset.location;
+      heroFeaturePrice.textContent = currentSlide.dataset.price;
+    }
+
+    function stopHeroAutoplay() {
+      window.clearInterval(heroAutoplayTimer);
+      heroAutoplayTimer = undefined;
+    }
+
+    function startHeroAutoplay() {
+      stopHeroAutoplay();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return;
+      heroAutoplayTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
+    }
+
+    document.getElementById("hero-prev").addEventListener("click", () => showHeroSlide(activeHeroSlide - 1));
+    document.getElementById("hero-next").addEventListener("click", () => showHeroSlide(activeHeroSlide + 1));
+    heroDots.forEach((dot, index) => dot.addEventListener("click", () => showHeroSlide(index)));
+    const heroSection = document.getElementById("home");
+    heroSection.addEventListener("mouseenter", stopHeroAutoplay);
+    heroSection.addEventListener("mouseleave", startHeroAutoplay);
+    heroSection.addEventListener("focusin", stopHeroAutoplay);
+    heroSection.addEventListener("focusout", (event) => {
+      if (!heroSection.contains(event.relatedTarget)) startHeroAutoplay();
+    });
+    document.addEventListener("visibilitychange", startHeroAutoplay);
+    startHeroAutoplay();
+
+    const propertyCards = Array.from(document.querySelectorAll(".property-card"));
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    const noResults = document.getElementById("no-results");
+    let activeCategory = "all";
+    let activeLocation = "";
+    let activeType = "";
+    let activeInterest = "";
+
+    function applyPropertyFilters() {
+      let visibleCount = 0;
+      propertyCards.forEach((card) => {
+        const categories = card.dataset.category.split(" ");
+        const matchesCategory = activeCategory === "all" || categories.includes(activeCategory);
+        const matchesLocation = !activeLocation || card.dataset.location.toLowerCase().includes(activeLocation.toLowerCase());
+        const matchesType = !activeType || card.dataset.type === activeType;
+        const interests = card.dataset.interest.split(" ");
+        const matchesInterest = !activeInterest || interests.includes(activeInterest);
+        const visible = matchesCategory && matchesLocation && matchesType && matchesInterest;
+        card.classList.toggle("hidden", !visible);
+        if (visible) visibleCount++;
+      });
+      noResults.classList.toggle("hidden", visibleCount > 0);
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeCategory = button.dataset.filter;
+        filterButtons.forEach((item) => item.classList.toggle("active", item === button));
+        applyPropertyFilters();
+      });
+    });
+
+    document.getElementById("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      activeLocation = document.getElementById("search-location").value.trim();
+      activeType = document.getElementById("search-type").value;
+      activeInterest = document.getElementById("search-interest").value;
+      activeCategory = "all";
+      filterButtons.forEach((item) => item.classList.toggle("active", item.dataset.filter === "all"));
+      applyPropertyFilters();
+      document.getElementById("properties").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.querySelectorAll(".search-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("search-location").value = chip.dataset.location;
+        activeLocation = chip.dataset.location;
+        activeType = "";
+        activeInterest = "";
+        activeCategory = "all";
+        document.getElementById("search-type").value = "";
+        document.getElementById("search-interest").value = "";
+        filterButtons.forEach((item) => item.classList.toggle("active", item.dataset.filter === "all"));
+        applyPropertyFilters();
+        document.getElementById("properties").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    const modal = document.getElementById("enquiry-modal");
+    const modalProperty = document.getElementById("modal-property");
+    const modalForm = document.getElementById("modal-form");
+    let lastFocusedElement;
+
+    function openEnquiry(propertyName) {
+      lastFocusedElement = document.activeElement;
+      modalForm.reset();
+      document.getElementById("modal-message").classList.add("hidden");
+      modalProperty.textContent = propertyName ? `Interested in ${propertyName}? Leave your details to request a follow-up.` : "Share your details to request a follow-up from our team.";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.classList.add("modal-open");
+      modal.querySelector('input[name="name"]').focus();
+    }
+    function closeEnquiry() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.classList.remove("modal-open");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+    document.querySelectorAll("[data-open-enquiry]").forEach((button) => button.addEventListener("click", () => {
+      if (mobileMenu.contains(button)) {
+        mobileMenu.classList.add("hidden");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+      }
+      openEnquiry();
+    }));
+    propertyCards.forEach((card) => {
+      const showDetails = () => openEnquiry(card.dataset.name);
+      card.addEventListener("click", showDetails);
+      card.addEventListener("keydown", (event) => {
+        if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          showDetails();
+        }
+      });
+      card.querySelector(".enquire-property").addEventListener("click", (event) => {
+        event.stopPropagation();
+        showDetails();
+      });
+    });
+    document.getElementById("close-modal").addEventListener("click", closeEnquiry);
+    modal.addEventListener("click", (event) => { if (event.target === modal) closeEnquiry(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.classList.contains("hidden")) closeEnquiry(); });
+
+    function handleLeadSubmit(form, message) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        message.textContent = "This preview does not send your details. Please call or WhatsApp UK Hills for a direct enquiry.";
+        message.classList.remove("hidden");
+        form.reset();
+      });
+    }
+    handleLeadSubmit(document.getElementById("lead-form"), document.getElementById("lead-message"));
+    handleLeadSubmit(modalForm, document.getElementById("modal-message"));
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+    menuToggle.addEventListener("click", () => {
+      const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!isExpanded));
+      menuToggle.setAttribute("aria-label", isExpanded ? "Open navigation menu" : "Close navigation menu");
+      mobileMenu.classList.toggle("hidden", isExpanded);
+    });
+    document.querySelectorAll(".mobile-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+      });
+    });
+    document.getElementById("copyright-year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
